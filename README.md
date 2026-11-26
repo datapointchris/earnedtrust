@@ -50,10 +50,14 @@ confidence.
 Two named paces each bundle a whole rule. A family declared `Paced` moves between them by its
 `PaceFlag` rather than by a release.
 
-| Pace | Run | First | Lower | Floor | MaxOpen | Share on each rung from 1 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `cautious`, the default | `CostlyUndo`, 30 | 25% | ×0.75 | 5% | 10 | 25%, 18.75%, 14.06%, 10.55%, 7.91%, 5.93%, 5% |
-| `standard` | `CheapUndo`, 10 | 10% | ×0.5 | 1.25% | 10 | 10%, 5%, 2.5%, 1.25% |
+| Pace | Run | For |
+| --- | --- | --- |
+| `cautious`, the default | `CostlyUndo` | a family whose wrong answer costs more to take back |
+| `standard` | `CheapUndo` | a family whose wrong answer is cheap to take back |
+
+`PaceRule(pace)` is the `Rule` a pace climbs by, with its `First`, `Lower`, `Floor` and `MaxOpen`.
+`rule.Shares()` is the share checked on each rung from 1, and `family.HowTheShareFalls()` words
+that ladder for a person.
 
 ## A family that a person checks climbs only past that person's yes
 
