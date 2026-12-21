@@ -196,16 +196,26 @@ const (
 )
 
 // AutomaticFlag is the flag a person's yes sets on to promote the family.
-func (f Family) AutomaticFlag() string { return f.Namespace + "." + f.Name + automaticFlagSuffix }
+func (f Family) AutomaticFlag() string { return f.flagKey(automaticFlagSuffix) }
 
 // NameOfFlag is the family name an AutomaticFlag key in namespace names, and false for
 // a key of any other shape.
 func NameOfFlag(namespace, key string) (string, bool) {
+	return nameOfFlagKey(namespace, key, automaticFlagSuffix)
+}
+
+// flagKey is the key of the family's flag that ends in suffix. Every family flag's key is
+// built here and parsed by nameOfFlagKey, so the two hold the layout between them.
+func (f Family) flagKey(suffix string) string { return f.Namespace + "." + f.Name + suffix }
+
+// nameOfFlagKey is the family name in a key that flagKey built in namespace with suffix,
+// and false for a key of any other shape.
+func nameOfFlagKey(namespace, key, suffix string) (string, bool) {
 	rest, ok := strings.CutPrefix(key, namespace+".")
 	if !ok {
 		return "", false
 	}
-	name, ok := strings.CutSuffix(rest, automaticFlagSuffix)
+	name, ok := strings.CutSuffix(rest, suffix)
 	return name, ok && name != ""
 }
 

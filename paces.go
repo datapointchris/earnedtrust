@@ -1,9 +1,6 @@
 package earnedtrust
 
-import (
-	"slices"
-	"strings"
-)
+import "slices"
 
 // Pace names one set of a Rule's climb numbers, so a family whose declaration is Paced moves
 // between them by a flag rather than a release. A name keeps the numbers consistent with each
@@ -42,17 +39,12 @@ func IsPace(name string) bool { return slices.Contains(Paces(), Pace(name)) }
 const paceFlagSuffix = ".pace"
 
 // PaceFlag is the flag naming the pace a Paced family climbs at.
-func (f Family) PaceFlag() string { return f.Namespace + "." + f.Name + paceFlagSuffix }
+func (f Family) PaceFlag() string { return f.flagKey(paceFlagSuffix) }
 
 // NameOfPaceFlag is the family name a PaceFlag key in namespace names, and false for a key of
 // any other shape.
 func NameOfPaceFlag(namespace, key string) (string, bool) {
-	rest, ok := strings.CutPrefix(key, namespace+".")
-	if !ok {
-		return "", false
-	}
-	name, ok := strings.CutSuffix(rest, paceFlagSuffix)
-	return name, ok && name != ""
+	return nameOfFlagKey(namespace, key, paceFlagSuffix)
 }
 
 // AtPace is f climbing at the pace named, which a run froze from f's PaceFlag. A family that
