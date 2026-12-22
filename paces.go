@@ -1,7 +1,5 @@
 package earnedtrust
 
-import "slices"
-
 // Pace names one set of a Rule's climb numbers, so a family whose declaration is Paced moves
 // between them by a flag rather than a release. A name keeps the numbers consistent with each
 // other, so a typo cannot promote a family at once.
@@ -17,24 +15,49 @@ const (
 // DefaultPace is the pace a Paced family climbs at until its flag names another.
 const DefaultPace = PaceCautious
 
-var paceRules = map[Pace]Rule{
-	PaceCautious: {Run: CostlyUndo, First: 0.25, Lower: 0.75, Floor: 0.05, MaxOpen: 10},
-	PaceStandard: {Run: CheapUndo, First: 0.10, Lower: 0.5, Floor: 0.0125, MaxOpen: 10},
+// paceRules is every pace beside the Rule it climbs by, slowest first. Paces, PaceRule and
+// IsPace all read it, so a pace added here is listed, looked up and recognized at once.
+var paceRules = []struct {
+	pace Pace
+	rule Rule
+}{
+	{PaceCautious, Rule{Run: CostlyUndo, First: 0.25, Lower: 0.75, Floor: 0.05, MaxOpen: 10}},
+	{PaceStandard, Rule{Run: CheapUndo, First: 0.10, Lower: 0.5, Floor: 0.0125, MaxOpen: 10}},
 }
 
 // Paces is every pace, slowest first.
-func Paces() []Pace { return []Pace{PaceCautious, PaceStandard} }
+func Paces() []Pace {
+	paces := make([]Pace, 0, len(paceRules))
+	for _, p := range paceRules {
+		paces = append(paces, p.pace)
+	}
+	return paces
+}
+
+// ruleOf is the Rule pace climbs by, and false where pace names none.
+func ruleOf(pace Pace) (Rule, bool) {
+	for _, p := range paceRules {
+		if p.pace == pace {
+			return p.rule, true
+		}
+	}
+	return Rule{}, false
+}
 
 // PaceRule is the Rule pace climbs by, and DefaultPace's where pace names none.
 func PaceRule(pace Pace) Rule {
-	if rule, ok := paceRules[pace]; ok {
+	if rule, ok := ruleOf(pace); ok {
 		return rule
 	}
-	return paceRules[DefaultPace]
+	rule, _ := ruleOf(DefaultPace)
+	return rule
 }
 
 // IsPace reports a name of one of Paces.
-func IsPace(name string) bool { return slices.Contains(Paces(), Pace(name)) }
+func IsPace(name string) bool {
+	_, ok := ruleOf(Pace(name))
+	return ok
+}
 
 const paceFlagSuffix = ".pace"
 
