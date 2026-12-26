@@ -117,7 +117,7 @@ func TestAFamilyAndAScheduledCheckClimbOneLadderEachByItsOwnRule(t *testing.T) {
 // Twelve straight yeses on a promoted family hold rung 0 at cautious, whose Run is 30, and
 // place it on rung 1 at standard, whose Run is 10. A name of no pace keeps the default.
 func TestMovingThePaceToStandardPlacesTheFamilyOnTheRungItsAnswersEarn(t *testing.T) {
-	family := earnedtrust.Family{Namespace: earnedtrust.TrustNamespace, Name: "rewrites", Rule: earnedtrust.PaceRule(earnedtrust.DefaultPace), Paced: true, Sampled: true}
+	family := earnedtrust.Family{Namespace: earnedtrust.TrustNamespace, Name: "rewrites", Paced: true, Sampled: true}
 	yeses := make([]earnedtrust.Decision, 12)
 	for i := range yeses {
 		yeses[i] = earnedtrust.Decision{ByPerson: true, Agreed: true, Promoted: true}

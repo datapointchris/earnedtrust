@@ -70,12 +70,13 @@ func NameOfPaceFlag(namespace, key string) (string, bool) {
 	return nameOfFlagKey(namespace, key, paceFlagSuffix)
 }
 
-// AtPace is f climbing at the pace named, which a run froze from f's PaceFlag. A family that
-// is not Paced, or a name of no pace, keeps the Rule f declares. Rule.Standing folds the same
-// decisions under whichever Rule is in force. So after a change of pace, the same answers
-// place the family on a rung of the new Rule, with nothing reset.
+// AtPace is f climbing at the pace named, which a run froze from f's PaceFlag. A Paced family
+// climbs by PaceRule's Rule for the name, DefaultPace's where the name is unset or names no
+// pace, whatever Rule it declares. A family that is not Paced keeps the Rule it declares.
+// Rule.Standing folds the same decisions under whichever Rule is in force. So after a change
+// of pace, the same answers place the family on a rung of the new Rule, with nothing reset.
 func (f Family) AtPace(name string) Family {
-	if !f.Paced || !IsPace(name) {
+	if !f.Paced {
 		return f
 	}
 	f.Rule = PaceRule(Pace(name))

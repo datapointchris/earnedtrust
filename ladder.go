@@ -168,7 +168,8 @@ type Family struct {
 	// declares, so it declares neither.
 	Rule Rule `json:"rule"`
 	// Paced declares the family's PaceFlag, whose variant names the pace its Rule climbs
-	// at. Its Rule is then DefaultPace's, which AtPace replaces with the pace in force.
+	// at. AtPace sets its Rule to the pace in force, DefaultPace's where the name is unset
+	// or names no pace, whatever Rule it declares.
 	Paced bool `json:"paced,omitempty"`
 	// RunKinds is each run kind whose launch freezes the family's AutomaticFlag, which
 	// are the runs that file its checks or carry its answers out alone.
