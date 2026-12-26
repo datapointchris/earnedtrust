@@ -209,9 +209,13 @@ func NameOfFlag(namespace, key string) (string, bool) {
 	return nameOfFlagKey(namespace, key, automaticFlagSuffix)
 }
 
+// Key is the family's identity, <namespace>.<name>. Its flag keys start with it, and its
+// standing carries it as the seed of the draw that samples its answers.
+func (f Family) Key() string { return f.Namespace + "." + f.Name }
+
 // flagKey is the key of the family's flag that ends in suffix. Every family flag's key is
 // built here and parsed by nameOfFlagKey, so the two hold the layout between them.
-func (f Family) flagKey(suffix string) string { return f.Namespace + "." + f.Name + suffix }
+func (f Family) flagKey(suffix string) string { return f.Key() + suffix }
 
 // nameOfFlagKey is the family name in a key that flagKey built in namespace with suffix,
 // and false for a key of any other shape.
@@ -226,6 +230,7 @@ func nameOfFlagKey(namespace, key, suffix string) (string, bool) {
 
 // FamilyStanding is a family's Standing, with what a person's part in its rule adds.
 type FamilyStanding struct {
+	// Family is the family's Key, which seeds the draw that samples its answers.
 	Family    string `json:"family"`
 	Threshold int    `json:"threshold"`
 	// Promoted is a person's word that the family may stop asking, read from its flag.
@@ -256,7 +261,7 @@ func (f Family) Standing(decisions []Decision, promoted bool) FamilyStanding {
 		s.Share = 0
 	}
 	return FamilyStanding{
-		Family: f.Name, Threshold: f.Rule.Run, Promoted: promoted, Standing: s,
+		Family: f.Key(), Threshold: f.Rule.Run, Promoted: promoted, Standing: s,
 		Earned: !promoted && ladder.reached(s.Run), MaxOpen: f.Rule.MaxOpen,
 	}
 }
