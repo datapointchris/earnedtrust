@@ -94,7 +94,7 @@ func (r Rule) Next(s Standing, d Decision) Standing {
 	case r.counts(d):
 		s.Run++
 		s.StraightRun++
-		if (s.Rung > 0 || !r.PersonPromotes) && s.Rung < r.TopRung() && s.Run >= r.Run {
+		if (s.Rung > 0 || !r.PersonPromotes) && s.Rung < r.TopRung() && r.reached(s.Run) {
 			s.Rung, s.Run = s.Rung+1, 0
 		}
 	}
@@ -105,11 +105,15 @@ func (r Rule) Next(s Standing, d Decision) Standing {
 // promote climbs a use on rung 0 to rung 1 where a person had promoted it and its run
 // reached r.Run.
 func (r Rule) promote(s Standing, promoted bool) Standing {
-	if s.Rung == 0 && promoted && s.Run >= r.Run {
+	if s.Rung == 0 && promoted && r.reached(s.Run) {
 		s.Rung, s.Run, s.Share = 1, 0, r.ShareAt(1)
 	}
 	return s
 }
+
+// reached reports a straight run long enough to climb a rung under r, or to earn a request
+// to stop asking. Next, promote and Family.Standing all ask it.
+func (r Rule) reached(run int) bool { return run >= r.Run }
 
 // counts is an agreement that raises the run under r.
 func (r Rule) counts(d Decision) bool { return d.Agreed && !d.Disagreed && (d.ByPerson || !r.ByPerson) }
@@ -246,13 +250,14 @@ func (f Family) ladder() Rule {
 // whether a person has promoted it, under its ladder. A promoted family that is not
 // Sampled puts none of its answers to a person.
 func (f Family) Standing(decisions []Decision, promoted bool) FamilyStanding {
-	s := f.ladder().Standing(decisions, promoted)
+	ladder := f.ladder()
+	s := ladder.Standing(decisions, promoted)
 	if promoted && !f.Sampled {
 		s.Share = 0
 	}
 	return FamilyStanding{
 		Family: f.Name, Threshold: f.Rule.Run, Promoted: promoted, Standing: s,
-		Earned: !promoted && s.StraightRun >= f.Rule.Run, MaxOpen: f.Rule.MaxOpen,
+		Earned: !promoted && ladder.reached(s.Run), MaxOpen: f.Rule.MaxOpen,
 	}
 }
 
